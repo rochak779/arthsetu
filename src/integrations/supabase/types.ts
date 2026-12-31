@@ -286,9 +286,12 @@ export type Database = {
           email_verifiedat: string | null
           full_name: string
           groww_accesstoken: string | null
+          groww_connected: boolean | null
           kite_accesstoken: string | null
+          kite_connected: boolean | null
           last_login_date: string | null
           upstox_accesstoken: string | null
+          upstox_connected: boolean | null
           user_id: string
         }
         Insert: {

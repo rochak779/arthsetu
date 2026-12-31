@@ -29,7 +29,6 @@ serve(async (req) => {
   try {
     console.log('Kite callback function invoked');
     console.log('Request method:', req.method);
-    console.log('Request URL:', req.url);
     
     let request_token, user_id, status;
     
@@ -42,7 +41,7 @@ serve(async (req) => {
       user_id = null;
       
       console.log('GET request parameters:');
-      console.log('- request_token:', request_token);
+      console.log('- request_token:', !!request_token);
       console.log('- status:', status);
       console.log('- user_id: (ignored from URL, will use session if available)');
       
@@ -218,7 +217,7 @@ serve(async (req) => {
 
     // Generate checksum for Kite API with validation
     if (!request_token || request_token.length < 10) {
-      console.error('Invalid request token format:', request_token);
+      console.error('Invalid request token format, length:', request_token?.length || 0);
       return new Response(JSON.stringify({ 
         error: 'Invalid request token format',
         token_length: request_token?.length || 0
@@ -268,7 +267,6 @@ serve(async (req) => {
 
     console.log('Token exchange successful, parsing response...');
     const responseText = await tokenResponse.text();
-    console.log('Raw response from Kite:', responseText);
     
     let tokenData;
     try {
@@ -277,8 +275,7 @@ serve(async (req) => {
       console.error('Failed to parse Kite response as JSON:', parseError);
       return new Response(JSON.stringify({ 
         error: 'Invalid JSON response from Kite API',
-        details: parseError.message,
-        raw_response: responseText
+        details: parseError.message
       }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -288,11 +285,10 @@ serve(async (req) => {
     console.log('Parsed token data structure:', Object.keys(tokenData));
     
     if (!tokenData?.data?.access_token) {
-      console.error('No access token in response:', tokenData);
+      console.error('No access token in response');
       return new Response(JSON.stringify({ 
         error: 'No access token received from Kite',
-        response_structure: Object.keys(tokenData || {}),
-        response_data: tokenData
+        response_structure: Object.keys(tokenData || {})
       }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
