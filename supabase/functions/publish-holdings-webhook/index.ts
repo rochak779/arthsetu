@@ -34,9 +34,12 @@ Deno.serve(async (req) => {
 
     const { environment = 'test' } = await req.json().catch(() => ({}));
     
-    // Determine webhook URL based on environment
-    // You can override this in the Supabase Dashboard as a secret: N8N_BASE_URL
-    const baseUrl = Deno.env.get('N8N_BASE_URL') || 'https://rickettsial-ericoid-tifany.ngrok-free.dev';
+    // Holdings only ever go to the server configured in the N8N_BASE_URL secret.
+    // There is no fallback on purpose: this is people's financial data.
+    const baseUrl = Deno.env.get('N8N_BASE_URL')?.trim().replace(/\/+$/, '');
+    if (!baseUrl?.startsWith('https://')) {
+      throw new Error('N8N_BASE_URL must be set to an https:// address');
+    }
     const webhookUrl = environment === 'production' 
       ? `${baseUrl}/webhook/holdings`
       : `${baseUrl}/webhook-test/holdings`;
