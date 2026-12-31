@@ -11,9 +11,9 @@ import logo from "@/assets/logo007.svg";
 interface UserProfile {
   full_name: string;
   email: string;
-  kite_accesstoken: string | null;
-  groww_accesstoken: string | null;
-  upstox_accesstoken: string | null;
+  kite_connected: boolean | null;
+  groww_connected: boolean | null;
+  upstox_connected: boolean | null;
 }
 
 interface UserPreferences {
@@ -78,7 +78,7 @@ const Settings = () => {
       console.log('Settings: Fetching user profile from database...');
       const { data: profileData, error: profileError } = await supabase
         .from('users')
-        .select('full_name, email, kite_accesstoken, groww_accesstoken, upstox_accesstoken')
+        .select('full_name, email, kite_connected, groww_connected, upstox_connected')
         .eq('user_id', userId)
         .maybeSingle();
 
@@ -107,9 +107,9 @@ const Settings = () => {
         setUserProfile({
           full_name: session.user.email?.split('@')[0] || 'User',
           email: session.user.email || 'No email',
-          kite_accesstoken: null,
-          groww_accesstoken: null,
-          upstox_accesstoken: null
+          kite_connected: false,
+          groww_connected: false,
+          upstox_connected: false
         });
       } else {
         console.log('Settings: Profile loaded successfully:', profileData);
@@ -276,7 +276,7 @@ const Settings = () => {
             <div className="space-y-4">
               <div className="flex justify-between items-center">
                 <span className="text-foreground">Kite</span>
-                {userProfile?.kite_accesstoken ? (
+                {userProfile?.kite_connected ? (
                   <div className="flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-primary"></div>
                     <span className="text-primary text-sm">Connected</span>
@@ -293,7 +293,7 @@ const Settings = () => {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-foreground">Groww</span>
-                {userProfile?.groww_accesstoken ? (
+                {userProfile?.groww_connected ? (
                   <div className="flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-primary"></div>
                     <span className="text-primary text-sm">Connected</span>
@@ -310,7 +310,7 @@ const Settings = () => {
               </div>
               <div className="flex justify-between items-center">
                 <span className="text-foreground">Upstox</span>
-                {userProfile?.upstox_accesstoken ? (
+                {userProfile?.upstox_connected ? (
                   <div className="flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-primary"></div>
                     <span className="text-primary text-sm">Connected</span>
