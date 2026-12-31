@@ -1,6 +1,7 @@
 import 'jsr:@supabase/functions-js/edge-runtime.d.ts'
 // @ts-ignore - Resolved by Deno at runtime; types not needed in Node tooling
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4'
+import { isSignedIn } from '../_shared/signed-in-user.ts'
 
 // Local type shim for editors/linters; Supabase Edge runtime provides Deno at runtime.
 declare const Deno: {
@@ -58,9 +59,8 @@ Deno.serve(async (req: Request) => {
     const supabase = createClient(supabaseUrl, serviceKey)
 
     // Require auth
-    const authHeader = req.headers.get('Authorization')
-    if (!authHeader) {
-      console.warn(`[analyze][${reqId}] missing auth header`)
+    if (!(await isSignedIn(req))) {
+      console.warn(`[analyze][${reqId}] not signed in`)
       return json(req, { error: 'unauthorized' }, 401)
     }
 

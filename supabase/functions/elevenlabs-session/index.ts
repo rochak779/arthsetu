@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
+import { isSignedIn } from '../_shared/signed-in-user.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,6 +16,13 @@ serve(async (req) => {
   try {
     console.log('🚀 ElevenLabs session request received');
 
+    if (!(await isSignedIn(req))) {
+      return new Response(JSON.stringify({ error: 'Please log in to use the voice assistant' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const ELEVENLABS_API_KEY = Deno.env.get('ELEVENLABS_API_KEY');
     
     if (!ELEVENLABS_API_KEY) {
@@ -22,10 +30,11 @@ serve(async (req) => {
       throw new Error('ElevenLabs API key not configured');
     }
 
-    // You'll need to replace this with your actual agent ID from ElevenLabs dashboard
-    // For now, we'll get it from the request body or use a default one
-    const { agent_id } = await req.json().catch(() => ({}));
-    const AGENT_ID = agent_id || Deno.env.get('ELEVENLABS_AGENT_ID') || 'your-agent-id-here';
+    // Always our own agent; never one named in the request
+    const AGENT_ID = Deno.env.get('ELEVENLABS_AGENT_ID');
+    if (!AGENT_ID) {
+      throw new Error('ELEVENLABS_AGENT_ID is not configured');
+    }
     
     console.log('🔑 Generating signed URL for agent:', AGENT_ID);
 
