@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { isSignedIn } from '../_shared/signed-in-user.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -14,6 +15,13 @@ serve(async (req) => {
   }
 
   try {
+    if (!(await isSignedIn(req))) {
+      return new Response(JSON.stringify({ error: 'Please log in to see market data' }), {
+        status: 401,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const url = new URL(req.url);
     const endpoint = url.searchParams.get('endpoint') || 'trending';
 

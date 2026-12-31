@@ -1,6 +1,7 @@
 // Chatbot webhook proxy with detailed logging and CORS
 // Reads target URL from env CHATBOT_TARGET_URL
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { isSignedIn } from "../_shared/signed-in-user.ts";
 // Local type shim for editors/linters; Supabase Edge runtime provides Deno at runtime.
 declare const Deno: {
   env: { get(name: string): string | undefined };
@@ -46,6 +47,16 @@ Deno.serve(async (req: Request) => {
           "access-control-max-age": "600",
         }),
       });
+    }
+
+    if (!(await isSignedIn(req))) {
+      return withCors(
+        req,
+        new Response(JSON.stringify({ error: "unauthorized" }), {
+          status: 401,
+          headers: { "content-type": "application/json" },
+        })
+      );
     }
 
     const url = new URL(req.url);
