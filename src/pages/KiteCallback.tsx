@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, CheckCircle, XCircle } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
+import { finishKiteLogin } from "@/lib/kiteLogin";
 
 
 
@@ -38,6 +39,13 @@ const KiteCallback = () => {
         if (!requestToken || (statusParam && statusParam !== 'success')) {
           setStatus('error');
           setErrorMessage('Kite login failed or was cancelled');
+          setLoading(false);
+          return;
+        }
+
+        if (!finishKiteLogin(searchParams.get('state'))) {
+          setStatus('error');
+          setErrorMessage("This Kite login wasn't started from this browser. Please connect again from the Integration page.");
           setLoading(false);
           return;
         }
