@@ -31,7 +31,7 @@ const Integration = () => {
 
   const handleConnect = (platform: string) => {
     if (platform === 'Kite' && user) {
-      connectToKite(user.id);
+      connectToKite();
     } else {
       console.log(`Connecting to ${platform}`);
     }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { startKiteLogin } from '@/lib/kiteLogin';
 
 interface LoginUrlResponse {
   login_url: string;
@@ -10,7 +11,7 @@ export const useKiteIntegration = () => {
   const [isConnecting, setIsConnecting] = useState(false);
   const { toast } = useToast();
 
-  const connectToKite = async (userId: string) => {
+  const connectToKite = async () => {
     setIsConnecting(true);
 
     try {
@@ -22,7 +23,7 @@ export const useKiteIntegration = () => {
 
       // Get Kite login URL from Supabase Edge Function
       const { data: loginData, error: loginError } = await supabase.functions.invoke('kite-login-url', {
-        body: { user_id: userId }
+        body: { state: startKiteLogin() }
       });
 
       if (loginError || !loginData) {
